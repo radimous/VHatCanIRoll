@@ -31,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.text.WordUtils;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.radimous.vhatcaniroll.VHatCanIRoll.ERROR_STYLE;
 
@@ -76,8 +77,14 @@ public class UniqueGearListContainer extends VerticalScrollClipContainer<UniqueG
             var models = value.getModels();
             scrollPositions.put(value.getId(), iconHeight);
             List<ResourceLocation> modelList = models == null ? null : models.keySet().stream().filter(Objects::nonNull).toList();
+            AtomicBoolean appliedOnce = new AtomicBoolean(false);
             this.addElement(new FakeItemSlotElement<>(Spatials.positionXY(labelX - 4, iconHeight).width(16).height(16), () -> {
                 long elapsed = System.currentTimeMillis() - startTime;
+                if (appliedOnce.get() && (modelList == null || modelList.size() <= 1)) {
+                    return displayStack;
+                }
+
+                // apply model
                 if (modelList != null) {
                     gearData.createOrReplaceAttributeValue(ModGearAttributes.GEAR_MODEL, modelList.get((int) ((elapsed / 3000) % modelList.size())));
                 } else {
@@ -92,6 +99,7 @@ public class UniqueGearListContainer extends VerticalScrollClipContainer<UniqueG
                     }
                 }
                 gearData.write(displayStack);
+                appliedOnce.set(true);
                 return displayStack;
             }, () -> false, ScreenTextures.EMPTY, ScreenTextures.EMPTY));
 

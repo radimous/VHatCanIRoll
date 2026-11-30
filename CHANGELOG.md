@@ -1,1 +1,2 @@
-- Update 22.1 / Remastered 4.0.1 compatibility
+- Add back etching support
+- Fix memory leak when looking at unique jewels

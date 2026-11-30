@@ -233,7 +233,7 @@ public class GearModifierScreen extends AbstractElementScreen {
         this.modifierCategory = ModifierCategory.NORMAL;
         updateModifierCategoryButtonLabel();
         ISpatial modListSpatial = Spatials.positionXY(7, 50).size(this.getGuiSpatial().width() - 14, this.getGuiSpatial().height() - 57);
-        this.innerScreen = this.addElement(new EtchingListContainer(modListSpatial, getCurrGear()).layout(this.translateWorldSpatial()));
+        this.innerScreen = this.addElement(new EtchingListContainer(modListSpatial, getCurrGear(), lvlInput.getValue()).layout(this.translateWorldSpatial()));
         updateHeader(this.innerScreen);
         ScreenLayout.requestLayout();
     }
@@ -561,8 +561,8 @@ public class GearModifierScreen extends AbstractElementScreen {
         })).layout((screen, gui, parent, world) -> {
             world.width(20).height(20).translateX(gui.left()).translateY(this.getGuiSpatial().top() + height);
         }).tooltip(
-            Tooltips.single(TooltipDirection.LEFT, () -> new TextComponent("Update Support WIP"))
-        ).setDisabled(true);
+            Tooltips.single(TooltipDirection.LEFT, () -> new TextComponent("Etchings"))
+        );
 
         final ItemStack etchingStack;
         ResourceLocation etchingId = ModConfigs.ETCHINGS.getEtchingIds().stream().findAny().orElse(null);

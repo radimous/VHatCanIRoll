@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Etchings {
-    public static List<Component> getEtchingInfo(VaultEtchingConfig.EtchingEntry etching) {
+    public static List<Component> getEtchingInfo(VaultEtchingConfig.EtchingEntry etching, int greedTier) {
         ArrayList<Component> modList = new ArrayList<>();
         var attributes = etching.getAttributes();
         for (EtchingTierConfig.EtchingModifierTierGroup modTierGroup: attributes) {
@@ -28,46 +28,31 @@ public class Etchings {
                 modList.add(new TextComponent("ID: " + modTierGroup.getIdentifier().toString()));
             }
             var atr = VaultGearAttributeRegistry.getAttribute(modTierGroup.getAttribute());
-            modList.add(EtchingModifierValues.getEtchingComponent(etching, atr, modTierGroup));
+            // just a safe typecast that looks awful
+            ArrayList<EtchingTierConfig.EtchingModifierTier<?>> filteredTiers = modTierGroup.getModifiersForGreedTier(greedTier) instanceof ArrayList<EtchingTierConfig.EtchingModifierTier<?>> list ? list : new ArrayList<>();
+            modList.add(EtchingModifierValues.getEtchingComponent(etching, atr, filteredTiers));
         }
 
         return modList;
     }
 
-    /**
-     * Same as getAffixGroupComponents, but for unique gear without chances and groups
-     */
-    public static List<Component> getUniqueAffixComponents(int lvl, Map.Entry<UniqueGearConfig.AffixTargetType, List<ResourceLocation>> modifierIdentifier, ModifierCategory modifierCategory) {
-
-        ArrayList<Component> componentList = new ArrayList<>();
-        if (modifierIdentifier.getValue().isEmpty()) {
-            return componentList; // no affix for this type
-        }
-        UniqueGearConfig.AffixTargetType affixTagGroup = modifierIdentifier.getKey();
-        componentList.add(new TextComponent(affixTagGroup.toString().replace("_", " ")).withStyle(ChatFormatting.BOLD));
-        for (ResourceLocation modifier : modifierIdentifier.getValue()) {
-            VaultGearTierConfig.ModifierTierGroup modifierTierGroup = ModConfigs.VAULT_GEAR_CONFIG.get(VaultGearTierConfig.UNIQUE_ITEM).getTierGroup(modifier);
-            if (modifierTierGroup == null) {
-                continue;
+    public static String getTier(VaultEtchingConfig.EtchingEntry etching, int greedTier){
+        var highestMinTier = -1;
+        var attributes = etching.getAttributes();
+        for (EtchingTierConfig.EtchingModifierTierGroup modTierGroup: attributes) {
+            var atr = VaultGearAttributeRegistry.getAttribute(modTierGroup.getAttribute());
+            // just a safe typecast that looks awful
+            ArrayList<EtchingTierConfig.EtchingModifierTier<?>> filteredTiers = modTierGroup.getModifiersForGreedTier(greedTier) instanceof ArrayList<EtchingTierConfig.EtchingModifierTier<?>> list ? list : new ArrayList<>();
+            for (var t: filteredTiers) {
+                if (t.getMinGreedTier() > highestMinTier) {
+                    highestMinTier = t.getMinGreedTier();
+                }
             }
-            ArrayList<VaultGearTierConfig.ModifierTier<?>> mTierList;
-            mTierList = Modifiers.getModifierTiers(lvl, modifierTierGroup, modifierCategory);
-            if (mTierList.isEmpty()) {
-                continue;
-            }
-            MutableComponent
-                modComp = ModifierValues.getModifierComponent(VaultGearAttributeRegistry.getAttribute(modifierTierGroup.getAttribute()),mTierList);
-
-            MutableComponent full = new TextComponent("  ");
-            full.append(modComp);
-            componentList.add(full);
         }
-
-        if (componentList.size() == 1) { // only header
-            return new ArrayList<>(); // no affixes for this type (all tiers are unobtainable)
+        if (highestMinTier == -1){
+            return "";
         }
+        return highestMinTier + "";
 
-        componentList.add(TextComponent.EMPTY);
-        return componentList;
     }
 }

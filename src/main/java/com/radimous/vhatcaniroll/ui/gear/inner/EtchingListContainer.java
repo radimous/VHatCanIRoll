@@ -36,22 +36,23 @@ public class EtchingListContainer extends VerticalScrollClipContainer<EtchingLis
     private static final Comparator<VaultEtchingConfig.EtchingEntry> ETCHING_COMPARATOR = Comparator.comparingInt(VaultEtchingConfig.EtchingEntry::getMinGreedTier).thenComparing(VaultEtchingConfig.EtchingEntry::getName);
     Map<ResourceLocation, Integer> scrollPositions = new HashMap<>();
     int maxHeight = 1;
-    public EtchingListContainer(ISpatial spatial, ItemStack gearPiece) {
+    public EtchingListContainer(ISpatial spatial, ItemStack gearPiece, int greedTier) {
         super(spatial, Padding.ZERO, ScreenTextures.INSET_BLACK_BACKGROUND);
         int labelX = 9;
         int labelY = 7;
 
-        var etchingValues = ModConfigs.ETCHINGS.getEtchingConfigs();
         VaultGearType type = gearPiece.getItem() instanceof VaultGearItem gear ? gear.getGearType(gearPiece) : null;
         if (type == null) {
             return;
         }
 
-        var goodEntries = etchingValues.stream().filter(entry ->
-            entry.getTypeGroups().stream().anyMatch(
-                g ->  ModConfigs.ETCHINGS.getGroup(g).contains(type)
-            )
-        ).sorted(ETCHING_COMPARATOR).toList();
+        List<VaultEtchingConfig.EtchingEntry> goodEntries = new ArrayList<>();
+        for(ResourceLocation etchingId : ModConfigs.ETCHINGS.getEtchingIds()) {
+            VaultEtchingConfig.EtchingEntry entry = ModConfigs.ETCHINGS.getEtchingConfig(etchingId);
+            if (entry != null && !entry.isRetired()) {
+                goodEntries.add(entry);
+            }
+        }
 
         for (VaultEtchingConfig.EtchingEntry entry : goodEntries) {
             var id = getId(entry);
@@ -70,10 +71,11 @@ public class EtchingListContainer extends VerticalScrollClipContainer<EtchingLis
             int iconHeight = labelY;
 
             labelY += 5;
+            String tier = Etchings.getTier(entry, greedTier);
             LabelElement<?> nameLabel = new LabelElement<>(
                 Spatials.positionXY(labelX + 20, labelY).width(this.innerWidth() - labelX).height(15),
                 Spatials.positionXY(labelX + 20, labelY).width(this.innerWidth() - labelX).height(15),
-                new TextComponent(entry.getName()).withStyle(Style.EMPTY.withColor(entry.getComponentColor())).append(new TextComponent("  Greed Tier "+entry.getMinGreedTier() + "+").withStyle(ChatFormatting.DARK_GRAY)), LabelTextStyle.defaultStyle()
+                new TextComponent(entry.getName()).withStyle(Style.EMPTY.withColor(entry.getComponentColor())).append(new TextComponent(tier.isEmpty() ? "" : " - T" + tier).withStyle(ChatFormatting.GRAY)), LabelTextStyle.defaultStyle()
             );
             this.addElement(nameLabel);
             labelY += 20;
@@ -82,7 +84,7 @@ public class EtchingListContainer extends VerticalScrollClipContainer<EtchingLis
             this.addElement(new FakeItemSlotElement<>(Spatials.positionXY(labelX - 4, iconHeight).width(16).height(16), () -> displayStack, () -> false, ScreenTextures.EMPTY, ScreenTextures.EMPTY));
             scrollPositions.put(id, iconHeight);
 
-            List<Component> mlist = Etchings.getEtchingInfo(entry);
+            List<Component> mlist = Etchings.getEtchingInfo(entry, greedTier);
             for (Component mc : mlist) {
                 if (mc instanceof TextComponent tc){ // try to make wrapped text
                     var newTc = new TextComponent("");
@@ -148,7 +150,7 @@ public class EtchingListContainer extends VerticalScrollClipContainer<EtchingLis
 
     @Override
     public InnerGearScreen create(ISpatial spatial, int lvl, ModifierCategory modifierCategory, ItemStack gearPiece, boolean mythic) {
-        return new EtchingListContainer(spatial, gearPiece);
+        return new EtchingListContainer(spatial, gearPiece, lvl);
     }
 
     @Override public Component getTitle() {
@@ -160,7 +162,7 @@ public class EtchingListContainer extends VerticalScrollClipContainer<EtchingLis
     }
 
     @Override public boolean enableLevelButtons() {
-        return false;
+        return true;
     }
 
     public void scrollToEtching(ResourceLocation id) {
