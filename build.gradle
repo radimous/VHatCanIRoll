@@ -12,6 +12,7 @@ buildscript {
 plugins {
     id 'eclipse'
     id 'idea'
+    id 'jacoco'
     id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
     id 'com.radimous.vh-addon-dev' version '0.3.8'
     id "me.modmuss50.mod-publish-plugin" version "1.1.0"
@@ -29,6 +30,14 @@ base {
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+jacoco {
+    toolVersion = '0.8.12'
+}
+
+configurations {
+    jacocoClientAgent
 }
 
 publishMods {
@@ -81,6 +90,16 @@ minecraft {
     }
 }
 
+tasks.register('jacocoClientReport', JacocoReport) {
+    executionData.from(layout.buildDirectory.file('client.exec'))
+    sourceSets(sourceSets.main)
+    reports {
+        html.required = true
+        xml.required = true
+        csv.required = false
+    }
+}
+
 mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
 
@@ -90,6 +109,7 @@ mixin {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+    mavenCentral()
      flatDir {
          dir 'libs'
      }
@@ -101,7 +121,16 @@ repositories {
     }
 }
 
+afterEvaluate {
+    minecraft.runs.client.jvmArgs "-javaagent:${configurations.jacocoClientAgent.singleFile}=destfile=${layout.buildDirectory.file('client.exec').get().asFile},append=false,includes=com.radimous.vhatcaniroll.*"
+    tasks.named('jacocoClientReport').configure {
+        dependsOn tasks.named('runClient')
+    }
+}
+
 dependencies {
+
+    jacocoClientAgent "org.jacoco:org.jacoco.agent:${jacoco.toolVersion}:runtime"
 
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 

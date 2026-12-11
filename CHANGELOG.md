@@ -1,2 +1,1 @@
-- Add back etching support
-- Fix memory leak when looking at unique jewels
+- Update 4.0.2 support

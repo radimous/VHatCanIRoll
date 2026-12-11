@@ -134,9 +134,6 @@ public class GearModifierScreen extends AbstractElementScreen {
 
         createModifierButton();
         createUniqueGearButton();
-        if (Config.SHOW_CRAFTED_MODIFIERS.get()) {
-            createCraftedModsButton();
-        }
         createTransmogButton();
         createEtchingButton();
         createCardButton();
@@ -218,15 +215,6 @@ public class GearModifierScreen extends AbstractElementScreen {
         ScreenLayout.requestLayout();
     }
 
-    public void switchToCrafted(){
-        this.removeElement(this.innerScreen);
-        this.modifierCategory = ModifierCategory.NORMAL;
-        updateModifierCategoryButtonLabel();
-        ISpatial modListSpatial = Spatials.positionXY(7, 50).size(this.getGuiSpatial().width() - 14, this.getGuiSpatial().height() - 57);
-        this.innerScreen = this.addElement(new CraftedModifiersListContainer(modListSpatial, lvlInput.getValue(), modifierCategory, getCurrGear()).layout(this.translateWorldSpatial()));
-        updateHeader(this.innerScreen);
-        ScreenLayout.requestLayout();
-    }
 
     public void switchToEtching(){
         this.removeElement(this.innerScreen);
@@ -515,23 +503,6 @@ public class GearModifierScreen extends AbstractElementScreen {
         );
     }
 
-    private void createCraftedModsButton() {
-        int height = btnHeight;
-        btnHeight += 20;
-        this.addElement(new NineSliceButtonElement<>(Spatials.positionXY(-20, -1), ScreenTextures.BUTTON_EMPTY_GRAY_TEXTURES, () -> {
-            if (!(this.innerScreen instanceof CraftedModifiersListContainer))
-                switchToCrafted();
-        })).layout((screen, gui, parent, world) -> {
-            world.width(20).height(20).translateX(gui.left() - 16).translateY(this.getGuiSpatial().top() + height);
-        }).tooltip(
-            Tooltips.single(TooltipDirection.LEFT, () -> new TranslatableComponent("vhatcaniroll.screen.title.crafted"))
-        );
-        ItemStack workbenchStack = new ItemStack(ModBlocks.SEALER_BLOCK);
-        this.addElement(
-            new FakeItemSlotElement<>(Spatials.positionXY(-3, 0), () -> workbenchStack, () -> false, ScreenTextures.EMPTY, ScreenTextures.EMPTY)
-                .layout((screen, gui, parent, world) -> world.width(21).height(21).translateX(gui.left() - 16).translateY(this.getGuiSpatial().top() + height))
-        );
-    }
 
     private void createCardButton() {
         int height = btnHeight;

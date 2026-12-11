@@ -2,10 +2,11 @@ package com.radimous.vhatcaniroll.logic;
 
 import com.radimous.vhatcaniroll.Config;
 import com.radimous.vhatcaniroll.logic.modifiervalues.ModifierValues;
-import com.radimous.vhatcaniroll.mixin.accessors.VaultGearTierConfigAccessor;
 import iskallia.vault.config.gear.VaultGearTierConfig;
 import iskallia.vault.gear.attribute.VaultGearAttributeRegistry;
+import iskallia.vault.gear.attribute.VaultGearModifier;
 import iskallia.vault.gear.attribute.config.BooleanFlagGenerator;
+import iskallia.vault.gear.unique.UniqueEffects;
 import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -28,28 +29,17 @@ public class Modifiers {
             ChatFormatting.LIGHT_PURPLE, ChatFormatting.AQUA, ChatFormatting.WHITE};
 
     public static List<Component> getModifierList(int lvl, VaultGearTierConfig cfg, ModifierCategory modifierCategory, boolean header) {
-        Map<VaultGearTierConfig.ModifierAffixTagGroup, VaultGearTierConfig.AttributeGroup> modifierGroup =
-            ((VaultGearTierConfigAccessor) cfg).getModifierGroup();
+        return getModifierList(lvl, cfg, modifierCategory, header, Set.of());
+    }
+
+    public static List<Component> getModifierList(int lvl, VaultGearTierConfig cfg, ModifierCategory modifierCategory, boolean header, Set<String> excludedModifierGroups) {
+        Map<VaultGearTierConfig.ModifierAffixTagGroup, VaultGearTierConfig.AttributeGroup> modifierGroup = cfg.getModifierGroup();
 
         ArrayList<Component> modList = new ArrayList<>();
 
         for (VaultGearTierConfig.ModifierAffixTagGroup affixTagGroup : modifierGroup.keySet()) {
             getConflictingGroupModifiers(affixTagGroup, modifierGroup);
-            modList.addAll(getAffixGroupComponents(lvl, affixTagGroup, modifierGroup.get(affixTagGroup), getConflictingGroupModifiers(affixTagGroup, modifierGroup), modifierCategory, header));
-        }
-
-        return modList;
-    }
-
-    public static List<Component> getModifierList(int lvl, VaultGearTierConfig cfg, ModifierCategory modifierCategory, boolean header, VaultGearTierConfig.ModifierAffixTagGroup... groups) {
-        Map<VaultGearTierConfig.ModifierAffixTagGroup, VaultGearTierConfig.AttributeGroup> modifierGroup =
-            ((VaultGearTierConfigAccessor) cfg).getModifierGroup();
-
-        ArrayList<Component> modList = new ArrayList<>();
-
-        for (VaultGearTierConfig.ModifierAffixTagGroup affixTagGroup : groups) {
-            getConflictingGroupModifiers(affixTagGroup, modifierGroup);
-            modList.addAll(getAffixGroupComponents(lvl, affixTagGroup, modifierGroup.get(affixTagGroup), getConflictingGroupModifiers(affixTagGroup, modifierGroup), modifierCategory, header));
+            modList.addAll(getAffixGroupComponents(lvl, affixTagGroup, modifierGroup.get(affixTagGroup), getConflictingGroupModifiers(affixTagGroup, modifierGroup), modifierCategory, header, cfg, excludedModifierGroups));
         }
 
         return modList;
@@ -73,6 +63,17 @@ public class Modifiers {
                                                           ModifierCategory modifierCategory,
                                                           boolean header) {
 
+        return getAffixGroupComponents(lvl, affixTagGroup, modifierGroups, conflictingGroupModifiers, modifierCategory, header, null, Set.of());
+    }
+
+    private static List<Component> getAffixGroupComponents(int lvl, VaultGearTierConfig.ModifierAffixTagGroup affixTagGroup,
+                                                           @Nullable VaultGearTierConfig.AttributeGroup modifierGroups,
+                                                           @Nullable VaultGearTierConfig.AttributeGroup conflictingGroupModifiers,
+                                                           ModifierCategory modifierCategory,
+                                                           boolean header,
+                                                           @Nullable VaultGearTierConfig config,
+                                                           Set<String> excludedModifierGroups) {
+
         ArrayList<Component> componentList = new ArrayList<>();
         if (!Config.SHOW_ABILITY_ENHANCEMENTS.get() && affixTagGroup.equals(VaultGearTierConfig.ModifierAffixTagGroup.ABILITY_ENHANCEMENT)) {
             return componentList;
@@ -87,6 +88,7 @@ public class Modifiers {
 
         Map<String, Integer> groupCounts = countGroups(lvl, modifierGroups, modifierCategory);
         Map<String, Integer> crossAffixCounts = conflictingGroupModifiers == null ? null : countGroups(lvl, conflictingGroupModifiers, modifierCategory);
+        Map<VaultGearTierConfig.ModifierTierGroup, Double> rollChances = getRollChances(lvl, affixTagGroup, modifierCategory, config, excludedModifierGroups);
 
         Map<ResourceLocation, Pair<Integer, Integer>> boolWeights = new HashMap<>();
 
@@ -130,7 +132,7 @@ public class Modifiers {
             boolWeights.remove(entry);
         }
 
-        if (totalWeight == 0 && !noWeightAttr.get()) {
+        if (totalWeight == 0 && !noWeightAttr.get() && groupCounts.isEmpty()) {
             return componentList;
         }
 
@@ -152,7 +154,8 @@ public class Modifiers {
             }
             String modGr = modifierTierGroup.getModifierGroup();
 
-            MutableComponent modComp = ModifierValues.getModifierComponent(VaultGearAttributeRegistry.getAttribute(modifierTierGroup.getAttribute()),mTierList);
+            MutableComponent modComp = UniqueEffects.rangeLine(modifierTierGroup, mTierList)
+                .orElseGet(() -> ModifierValues.getModifierComponent(VaultGearAttributeRegistry.getAttribute(modifierTierGroup.getAttribute()), mTierList));
 
             int weight = modTierListWeight(mTierList);
             boolean weightless = groupCounts.get(modGr) == 1 && (affixTagGroup == VaultGearTierConfig.ModifierAffixTagGroup.BASE_ATTRIBUTES || affixTagGroup == VaultGearTierConfig.ModifierAffixTagGroup.IMPLICIT);
@@ -160,8 +163,9 @@ public class Modifiers {
                 modComp.append(new TextComponent(" w"+weight).withStyle(ChatFormatting.GRAY));
             }
 
-            if (Config.SHOW_GEAR_CHANCE.get() && shouldShowWeight(modifierCategory, affixTagGroup) && totalWeight > 0 && !weightless) {
-                modComp.append(new TextComponent(String.format(" %.2f%%", ((double) weight * 100 / totalWeight))).withStyle(ChatFormatting.GRAY));
+            Double rollChance = rollChances.get(modifierTierGroup);
+            if (Config.SHOW_GEAR_CHANCE.get() && shouldShowWeight(modifierCategory, affixTagGroup) && rollChance != null && !weightless) {
+                modComp.append(new TextComponent(String.format(" %.2f%%", rollChance * 100)).withStyle(ChatFormatting.GRAY));
             }
 
             if (Config.SHOW_GEAR_CHANCE.get() && !boolWeights.isEmpty()) {
@@ -243,7 +247,7 @@ public class Modifiers {
         }
         int index = Math.min(highest.getModifierTier() + modifierCategory.getTierIncrease(), modifierTierGroup.size() - 1);
         VaultGearTierConfig.ModifierTier<?> legendTier = modifierTierGroup.get(index);
-        if (legendTier == null || legendTier.getWeight() == 0){
+        if (legendTier == null){
             return res; // empty
         }
         if (legendTier.getModifierConfiguration() instanceof BooleanFlagGenerator.BooleanFlag bf &&
@@ -267,6 +271,30 @@ public class Modifiers {
             return 0;
         }
         return val.stream().mapToInt(VaultGearTierConfig.ModifierTier::getWeight).sum();
+    }
+
+    private static Map<VaultGearTierConfig.ModifierTierGroup, Double> getRollChances(
+        int lvl, VaultGearTierConfig.ModifierAffixTagGroup affixTagGroup, ModifierCategory modifierCategory,
+        @Nullable VaultGearTierConfig config, Set<String> excludedModifierGroups
+    ) {
+        if (modifierCategory != ModifierCategory.NORMAL || config == null) {
+            return Map.of();
+        }
+
+        VaultGearModifier.AffixType affixType = switch (affixTagGroup) {
+            case PREFIX -> VaultGearModifier.AffixType.PREFIX;
+            case SUFFIX -> VaultGearModifier.AffixType.SUFFIX;
+            default -> null;
+        };
+        if (affixType == null) {
+            return Map.of();
+        }
+
+        Map<VaultGearTierConfig.ModifierTierGroup, Double> chances = new IdentityHashMap<>();
+        for (VaultGearTierConfig.RollChance rollChance : config.getRollChances(affixType, lvl, excludedModifierGroups)) {
+            chances.put(rollChance.tierGroup(), rollChance.chance());
+        }
+        return chances;
     }
 
     private static boolean shouldShowWeight(ModifierCategory modifierCategory, VaultGearTierConfig.ModifierAffixTagGroup affixTagGroup) {

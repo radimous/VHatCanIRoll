@@ -62,11 +62,6 @@ public class ModifierValues {
             return new TextComponent(effectStr).withStyle(atr.getReader().getColoredTextStyle());
         }
 
-        // SPECIAL ABILITY TIER
-        if (minConfig instanceof SpecialAbilityGearAttribute.SpecialAbilityTierConfig<?,?,?> minConfigSpecial) {
-            return getSpecialAbilityAttributeComponent(modifierTiers, minConfigSpecial);
-        }
-
         // CUSTOM (UNIQUES)
         var customComponent = getCustomComponent(atr, minConfig, maxConfig, atrName, atrGenerator);
         if (customComponent != null) {

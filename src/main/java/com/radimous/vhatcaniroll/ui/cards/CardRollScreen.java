@@ -87,15 +87,15 @@ public class CardRollScreen extends AbstractElementScreen {
 
     //<editor-fold desc="Screen Switching Buttons">
     private void createGearButton() {
-        this.addElement(new ButtonElement<>(Spatials.positionXY(-20, 133), ScreenTextures.BUTTON_EMPTY_16_TEXTURES, () -> {
+        this.addElement(new NineSliceButtonElement<>(Spatials.positionXY(-21, 133), ScreenTextures.BUTTON_EMPTY_GRAY_TEXTURES, () -> {
             Minecraft.getInstance().setScreen(new GearModifierScreen());
-        })).layout((screen, gui, parent, world) -> world.width(21).height(21).translateX(gui.left()).translateY(this.getGuiSpatial().top())).tooltip(
+        })).layout((screen, gui, parent, world) -> world.width(20).height(20).translateX(gui.left()).translateY(this.getGuiSpatial().top())).tooltip(
             Tooltips.single(TooltipDirection.RIGHT, () -> new TextComponent("Gear modifiers"))
         );
         ItemStack chestplateStack = new ItemStack(ModItems.CHESTPLATE);
         this.addElement(
-            new FakeItemSlotElement<>(Spatials.positionXY(-20, 133), () -> chestplateStack, () -> false, ScreenTextures.EMPTY, ScreenTextures.EMPTY)
-                .layout((screen, gui, parent, world) -> world.width(21).height(21).translateX(gui.left()).translateY(this.getGuiSpatial().top()))
+            new FakeItemSlotElement<>(Spatials.positionXY(-20, 134), () -> chestplateStack, () -> false, ScreenTextures.EMPTY, ScreenTextures.EMPTY)
+                .layout((screen, gui, parent, world) -> world.width(20).height(20).translateX(gui.left()).translateY(this.getGuiSpatial().top()))
         );
     }
 

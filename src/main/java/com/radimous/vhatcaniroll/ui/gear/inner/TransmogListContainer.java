@@ -9,6 +9,7 @@ import iskallia.vault.client.gui.framework.element.FakeItemSlotElement;
 import iskallia.vault.client.gui.framework.element.LabelElement;
 import iskallia.vault.client.gui.framework.element.NineSliceButtonElement;
 import iskallia.vault.client.gui.framework.element.VerticalScrollClipContainer;
+import iskallia.vault.client.gui.framework.screen.layout.ScreenLayout;
 import iskallia.vault.client.gui.framework.spatial.Padding;
 import iskallia.vault.client.gui.framework.spatial.Spatials;
 import iskallia.vault.client.gui.framework.spatial.spi.ISpatial;
@@ -41,6 +42,8 @@ import static iskallia.vault.client.gui.framework.ScreenTextures.BUTTON_EMPTY_DI
 
 public class TransmogListContainer extends VerticalScrollClipContainer<TransmogListContainer> implements InnerGearScreen {
 
+    private boolean eePossible = false;
+    private boolean eeActive = false;
     public TransmogListContainer(ISpatial spatial, ItemStack gearPiece) {
         super(spatial, Padding.ZERO, ScreenTextures.INSET_BLACK_BACKGROUND);
         int labelX = 9;
@@ -54,7 +57,7 @@ public class TransmogListContainer extends VerticalScrollClipContainer<TransmogL
         ObservableSupplier<Set<ResourceLocation>> discoveredModelObserverIds = ClientDiscoveredEntriesData.Models.getObserverModels();
         DiscoveredModelSelectElement.DiscoveredModelSelectorModel model = new DiscoveredModelSelectElement.DiscoveredModelSelectorModel(
             // TODO: fix the suppliers
-            ObservableSupplier.of(() -> gearPiece, SideOnlyFixer::stackEqualExact), discoveredModelObserverIds, () -> (it, rl) -> true , (rl, b) -> {});
+            ObservableSupplier.of(() -> gearPiece, SideOnlyFixer::stackEqualExact), discoveredModelObserverIds, () -> (it, rl) -> true , (rl) -> {});
         List<DiscoveredModelSelectElement.TransmogModelEntry> mEntries = model.getEntries();
         if (mEntries.isEmpty()) {
             String itemName = "Item";
@@ -67,6 +70,7 @@ public class TransmogListContainer extends VerticalScrollClipContainer<TransmogL
             this.addElement(new LabelElement<>(
                 Spatials.positionXY(labelX, 9).width(this.innerWidth() - labelX).height(15),
                 new TextComponent("No transmogs for " + itemName).withStyle(ERROR_STYLE), LabelTextStyle.defaultStyle()));
+                eePossible = true;
         }
         for (DiscoveredModelSelectElement.TransmogModelEntry x : mEntries) {
             ItemStack displayStack = new ItemStack(gearPiece.getItem());
@@ -85,7 +89,7 @@ public class TransmogListContainer extends VerticalScrollClipContainer<TransmogL
 
                 NineSliceButtonElement<?> btn = new NineSliceButtonElement<>(Spatials.positionXY(0, labelY ).width(innerWidth()).height(18),
                     new NineSliceButtonElement.NineSliceButtonTextures(BUTTON_EMPTY, BUTTON_EMPTY, BUTTON_EMPTY, BUTTON_EMPTY_DISABLED), () -> {});
-                boolean canTransmog = TransmogTableBlock.canTransmogModel(player, discoveredModelIds, x.getModelId());
+                boolean canTransmog = TransmogTableBlock.canTransmogModel(player, discoveredModelIds::contains, x.getModelId());
                 btn.setDisabled(!canTransmog);
                 this.addElement(btn);
 
@@ -119,5 +123,15 @@ public class TransmogListContainer extends VerticalScrollClipContainer<TransmogL
 
     @Override public boolean enableLevelButtons() {
         return false;
+    }
+
+    @Override
+    public boolean onMouseClicked(double mouseX, double mouseY, int buttonIndex) {
+        if (eePossible && !eeActive){
+            eeActive = true;
+            Hmmmmm.cookieDialog(this::addElement, this::removeElement, this::innerWidth, this::innerHeight);
+            ScreenLayout.requestLayout();
+        }
+        return super.onMouseClicked(mouseX, mouseY, buttonIndex);
     }
 }

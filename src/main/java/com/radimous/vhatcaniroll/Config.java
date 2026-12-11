@@ -33,7 +33,6 @@ public class Config {
     public static final ForgeConfigSpec.BooleanValue SEALER_MODIFIER_LIST;
     public static final ForgeConfigSpec.IntValue SEALER_MODIFIER_LIST_WIDTH;
     public static final ForgeConfigSpec.BooleanValue SHOW_CRAFTED_MODIFIERS;
-    public static final ForgeConfigSpec.BooleanValue REPLACE_UNIQUE_CODEX_TOOLTIP;
 
 
     static {
@@ -141,9 +140,6 @@ public class Config {
             .comment("adds modifier list to the gear sealer")
             .define("sealerModifierList", true);
 
-        REPLACE_UNIQUE_CODEX_TOOLTIP = builder
-            .comment("replace unique codex tooltip")
-            .define("replaceUniqueCodexTooltip", true);
         builder.pop();
 
         SHOW_HOVER_TOOLTIP = builder

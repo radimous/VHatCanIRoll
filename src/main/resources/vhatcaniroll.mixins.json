@@ -5,22 +5,13 @@
   "compatibilityLevel": "JAVA_8",
   "refmap": "vhatcaniroll.refmap.json",
   "mixins": [
-
   ],
   "client": [
-    "MixinUniqueRollLines",
-    "accessors.cards.DeckModifiersConfigAccessor",
-    //    "MixinArtisanStationScreen",
-    //    "MixinIntegrationJEI",
-    "MixinModifierListElement",
-    //    "MixinVaultSealerScreen",
     "StatisticsElementContainerScreenMixin",
     "accessors.AbilityFloatValueAttributeReaderInvoker",
     "accessors.DoubleRangeAccessor",
     "accessors.EffectConfigAccessor",
     "accessors.FloatRangeAccessor",
-    "accessors.UniqueGearConfigAccessor",
-    "accessors.VaultGearTierConfigAccessor",
     "accessors.cards.BoosterPackConfigCardConfigAccessor",
     "accessors.cards.BoosterPackEntryAccessor",
     "accessors.cards.CardConditionAccessor",
@@ -31,6 +22,7 @@
     "accessors.cards.CardScalerFilterConfigAccessor",
     "accessors.cards.CardScalersConfigAccessor",
     "accessors.cards.CardTasksConfigAccessor",
+    "accessors.cards.DeckModifiersConfigAccessor",
     "accessors.cards.GreedCardModifierConfigAccessor",
     "accessors.cards.TaskLootCardModifierConfigAccessor"
   ],
