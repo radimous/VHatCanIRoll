@@ -71,6 +71,7 @@ public class GearModifierScreen extends AbstractElementScreen {
 
     public GearModifierScreen() {
         super(new TextComponent("VHat can I roll?"), ScreenRenderers.getBuffered(), ScreenTooltipRenderer::create);
+        init();
     }
 
     @Override protected void init() {
