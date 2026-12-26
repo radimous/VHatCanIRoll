@@ -13,6 +13,7 @@ import iskallia.vault.gear.attribute.VaultGearModifier;
 import iskallia.vault.gear.data.VaultGearData;
 import iskallia.vault.gear.modification.GearRollPool;
 import iskallia.vault.gear.modification.operation.SealGearModification;
+import iskallia.vault.gear.tooltip.GearRangeLines;
 import iskallia.vault.gear.unique.UniqueEffects;
 import iskallia.vault.init.ModConfigs;
 import net.minecraft.client.Minecraft;
@@ -20,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.LogicalSide;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -64,7 +66,10 @@ public class Sealer {
     }
 
     private static StatListRow possibleRow(GearRollPool.PossibleRoll roll, int itemLevel) {
-        Component label = UniqueEffects.rangeLine(roll.tierGroup(), roll.tierGroup().getModifiersForLevel(itemLevel)).orElse(new TextComponent("ERR"));//VaultGearModifierReader.applyAccessibilityColour(range);
+        Component label =
+                UniqueEffects.rangeLine(roll.tierGroup(), roll.tierGroup().getModifiersForLevel(itemLevel))
+                .or(() -> GearRangeLines.rangeLine(roll.tierGroup(), roll.tierGroup().getModifiersForLevel(itemLevel), roll.type(), LogicalSide.CLIENT))
+                        .orElse(new TextComponent("ERR"));
         String key = "possible_affixes:" + roll.type().name() + ":" + roll.tierGroup().getIdentifier();
         String chance = percentText((float) roll.chance());
         return StatListRow.stat(key, label.getString()).label(label).value(chance, 11184810).signature(key + "|" + chance).tooltip(() -> possibleTooltip(roll, itemLevel, label, chance));
