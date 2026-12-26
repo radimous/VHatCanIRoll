@@ -82,6 +82,9 @@ public class Modifiers {
             (affixTagGroup.equals(VaultGearTierConfig.ModifierAffixTagGroup.CRAFTED_PREFIX) || affixTagGroup.equals(VaultGearTierConfig.ModifierAffixTagGroup.CRAFTED_SUFFIX))) {
             return componentList;
         }
+        if (!Config.SHOW_CORRUPTED_IMPLICITS.get() && affixTagGroup.equals(VaultGearTierConfig.ModifierAffixTagGroup.CORRUPTED_IMPLICIT)) {
+            return componentList;
+        }
         if (modifierGroups == null) {
             return componentList;
         }

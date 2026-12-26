@@ -1,1 +1,1 @@
-- Update 4.0.2 support
+- Show seals in artisan station

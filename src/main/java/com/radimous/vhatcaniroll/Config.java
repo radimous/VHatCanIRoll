@@ -16,6 +16,7 @@ public class Config {
     public static final ForgeConfigSpec.DoubleValue CARD_SCREEN_HEIGHT;
     public static final ForgeConfigSpec.IntValue CARD_SCREEN_WIDTH;
     public static final ForgeConfigSpec.BooleanValue SHOW_ABILITY_ENHANCEMENTS;
+    public static final ForgeConfigSpec.BooleanValue SHOW_CORRUPTED_IMPLICITS;
     public static final ForgeConfigSpec.BooleanValue SHOW_GEAR_WEIGHT;
     public static final ForgeConfigSpec.BooleanValue SHOW_CARD_WEIGHT;
     public static final ForgeConfigSpec.BooleanValue SHOW_CARD_CHANCE;
@@ -81,6 +82,10 @@ public class Config {
         SHOW_ABILITY_ENHANCEMENTS = builder
             .comment("show ability enhancements")
             .define("showAbilityEnhancements", false);
+
+        SHOW_CORRUPTED_IMPLICITS = builder
+                .comment("show corrupted implicits")
+                .define("showCorruptedImplicits", false);
         builder.pop();
 
 

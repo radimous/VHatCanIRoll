@@ -5,8 +5,11 @@
   "compatibilityLevel": "JAVA_8",
   "refmap": "vhatcaniroll.refmap.json",
   "mixins": [
+    "MixinArtisanGearRows",
+    "accessors.ArtisanStationScreenAccessor"
   ],
   "client": [
+    "MixinArtisanStationScreen",
     "StatisticsElementContainerScreenMixin",
     "accessors.AbilityFloatValueAttributeReaderInvoker",
     "accessors.DoubleRangeAccessor",
