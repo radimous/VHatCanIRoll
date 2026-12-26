@@ -5,7 +5,7 @@ import iskallia.vault.container.ArtisanTab;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(ArtisanStationScreen.class)
+@Mixin(value = ArtisanStationScreen.class, remap = false)
 public interface ArtisanStationScreenAccessor {
     @Accessor
     ArtisanTab getTab();
